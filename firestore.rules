@@ -17,6 +17,10 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidUsernameKey(u) {
+      return u is string && u.size() >= 2 && u.size() <= 50 && u.matches('^[a-z0-9._\\-]+$') && !u.matches('.*\\.\\..*');
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -66,11 +70,12 @@ service cloud.firestore {
 
     function isValidUser(data, docId) {
       return data.keys().hasAll(['uid', 'name', 'email', 'role', 'department', 'isActive', 'avatarColor', 'createdAt'])
-        && data.keys().hasOnly(['uid', 'name', 'email', 'role', 'department', 'isActive', 'avatarColor', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'name', 'email', 'username', 'role', 'department', 'isActive', 'avatarColor', 'createdAt'])
         && data.uid == docId
         && isValidId(data.uid)
         && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
         && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && (!('username' in data) || isValidUsernameKey(data.username))
         && data.role in ['super_admin', 'admin', 'employee']
         && data.department is string && data.department.size() >= 2 && data.department.size() <= 80
         && data.isActive is bool
@@ -80,15 +85,26 @@ service cloud.firestore {
 
     function isValidTeamMember(data, docId) {
       return data.keys().hasAll(['uid', 'name', 'role', 'department', 'isActive', 'avatarColor', 'createdAt'])
-        && data.keys().hasOnly(['uid', 'name', 'role', 'department', 'isActive', 'avatarColor', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'name', 'username', 'role', 'department', 'isActive', 'avatarColor', 'createdAt'])
         && data.uid == docId
         && isValidId(data.uid)
         && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && (!('username' in data) || isValidUsernameKey(data.username))
         && data.role in ['super_admin', 'admin', 'employee']
         && data.department is string && data.department.size() >= 2 && data.department.size() <= 80
         && data.isActive is bool
         && data.avatarColor is string && data.avatarColor.size() >= 4 && data.avatarColor.size() <= 20
         && data.createdAt is timestamp;
+    }
+
+    function isValidUsernameDoc(data, docId) {
+      return data.keys().hasAll(['username', 'uid', 'authEmail', 'updatedAt'])
+        && data.keys().hasOnly(['username', 'uid', 'authEmail', 'updatedAt'])
+        && data.username == docId
+        && isValidUsernameKey(data.username)
+        && data.uid is string && isValidId(data.uid)
+        && data.authEmail is string && data.authEmail.size() >= 5 && data.authEmail.size() <= 160
+        && data.updatedAt is timestamp;
     }
 
     function isValidProject(data, docId) {
@@ -229,8 +245,8 @@ service cloud.firestore {
         && incoming().uid == existing().uid
         && incoming().createdAt == existing().createdAt
         && (
-          (isSuperAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'role', 'department', 'isActive', 'avatarColor'])) ||
-          (isOwner(uid) && isActiveStaff() && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'avatarColor']))
+          (isSuperAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'username', 'role', 'department', 'isActive', 'avatarColor'])) ||
+          (isOwner(uid) && isActiveStaff() && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'username', 'email', 'avatarColor']))
         );
       allow delete: if isSuperAdmin() && isValidId(uid);
     }
@@ -253,10 +269,40 @@ service cloud.firestore {
         && incoming().uid == existing().uid
         && incoming().createdAt == existing().createdAt
         && (
-          (isSuperAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role', 'department', 'isActive', 'avatarColor'])) ||
-          (isOwner(uid) && isActiveStaff() && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'avatarColor']))
+          (isSuperAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'username', 'role', 'department', 'isActive', 'avatarColor'])) ||
+          (isOwner(uid) && isActiveStaff() && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'username', 'avatarColor']))
         );
       allow delete: if isSuperAdmin() && isValidId(uid);
+    }
+
+    // 3b. Unique Username Lookup Index (no listing/enumeration)
+    match /usernames/{username} {
+      allow get: if isValidUsernameKey(username);
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidUsernameKey(username)
+        && isValidUsernameDoc(incoming(), username)
+        && incoming().updatedAt == request.time
+        && (
+          isSuperAdmin() ||
+          (isOwner(incoming().uid) && isActiveStaff() && incoming().authEmail == request.auth.token.email) ||
+          (isOwner(incoming().uid) && isBootstrapPending() && incoming().authEmail == request.auth.token.email)
+        );
+      allow update: if isSignedIn()
+        && isValidUsernameKey(username)
+        && isValidUsernameDoc(incoming(), username)
+        && incoming().updatedAt == request.time
+        && incoming().uid == existing().uid
+        && (
+          isSuperAdmin() ||
+          (isOwner(existing().uid) && isActiveStaff() && incoming().authEmail == request.auth.token.email)
+        );
+      allow delete: if isSignedIn()
+        && isValidUsernameKey(username)
+        && (
+          isSuperAdmin() ||
+          (isOwner(existing().uid) && isActiveStaff())
+        );
     }
 
     // 4. Projects

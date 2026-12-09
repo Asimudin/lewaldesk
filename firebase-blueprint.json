@@ -39,6 +39,12 @@
           "minLength": 5,
           "maxLength": 160
         },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50,
+          "pattern": "^[a-z0-9._\\-]+$"
+        },
         "role": {
           "type": "string",
           "enum": ["super_admin", "admin", "employee"]
@@ -79,6 +85,12 @@
           "minLength": 2,
           "maxLength": 100
         },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50,
+          "pattern": "^[a-z0-9._\\-]+$"
+        },
         "role": {
           "type": "string",
           "enum": ["super_admin", "admin", "employee"]
@@ -102,6 +114,35 @@
         }
       },
       "required": ["uid", "name", "role", "department", "isActive", "avatarColor", "createdAt"]
+    },
+    "UsernameLookup": {
+      "title": "UsernameLookup",
+      "description": "Unique username to internal auth credential mapping for username-only login and instant username updates.",
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50,
+          "pattern": "^[a-z0-9._\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["username", "uid", "authEmail", "updatedAt"]
     },
     "Project": {
       "title": "Project",
@@ -533,7 +574,11 @@
     },
     "/team_directory/{uid}": {
       "schema": { "$ref": "#/entities/TeamDirectoryMember" },
-      "description": "PII-free staff directory for teammate names, departments, and avatars."
+      "description": "PII-free staff directory for teammate names, usernames, departments, and avatars."
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameLookup" },
+      "description": "Unique username lookup mapping for username-based sign-in and instant username updates."
     },
     "/projects/{projectId}": {
       "schema": { "$ref": "#/entities/Project" },
