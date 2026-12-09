@@ -1,0 +1,10 @@
+{
+  "name": "Remix LewalPulse",
+  "description": "Internal Task Management System for Lewal Technologies — real-time project tracking, milestone reporting, team discussions, and performance rankings.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

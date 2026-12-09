@@ -1,0 +1,563 @@
+{
+  "entities": {
+    "BootstrapStatus": {
+      "title": "BootstrapStatus",
+      "description": "One-time initialization sentinel indicating the first Super Admin has been provisioned.",
+      "type": "object",
+      "properties": {
+        "initialized": {
+          "type": "boolean",
+          "description": "Whether initial Super Admin setup is complete."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initialization."
+        }
+      },
+      "required": ["initialized", "createdAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Internal Lewal Technologies staff account with role and PII (restricted access).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "admin", "employee"]
+        },
+        "department": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "avatarColor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "name", "email", "role", "department", "isActive", "avatarColor", "createdAt"]
+    },
+    "TeamDirectoryMember": {
+      "title": "TeamDirectoryMember",
+      "description": "Non-PII staff directory entry visible to active internal staff for teammate assignment and display.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "admin", "employee"]
+        },
+        "department": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "avatarColor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "name", "role", "department", "isActive", "avatarColor", "createdAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "A Lewal Technologies initiative or client delivery project.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "completed"]
+        },
+        "deadline": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 40
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "description", "category", "status", "deadline", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Shared operational task with 0-100% progress, multi-assignee list, and lead admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "urgent"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["todo", "in_progress", "completed"]
+        },
+        "progress": {
+          "type": "number",
+          "description": "Shared completion percentage from 0 to 100."
+        },
+        "assigneeIds": {
+          "type": "array",
+          "description": "Bounded list of assigned team member UIDs (max 25)."
+        },
+        "adminLeadIds": {
+          "type": "array",
+          "description": "Bounded list of Admin Task Lead UIDs (max 10)."
+        },
+        "deadline": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 40
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "projectId",
+        "projectName",
+        "title",
+        "description",
+        "priority",
+        "status",
+        "progress",
+        "assigneeIds",
+        "adminLeadIds",
+        "deadline",
+        "completedAt",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TaskUpdate": {
+      "title": "TaskUpdate",
+      "description": "Chronological progress log, official admin report to Super Admin, or discussion message.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "authorRole": {
+          "type": "string",
+          "enum": ["super_admin", "admin", "employee"]
+        },
+        "type": {
+          "type": "string",
+          "enum": ["progress_log", "admin_report", "discussion"]
+        },
+        "reportKind": {
+          "type": "string",
+          "enum": ["milestone", "final_completion", "none"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "previousProgress": {
+          "type": "number"
+        },
+        "newProgress": {
+          "type": "number"
+        },
+        "audioData": {
+          "type": "string",
+          "maxLength": 350000,
+          "description": "Optional base64 audio data URL for voice notes and voice progress reports."
+        },
+        "audioDuration": {
+          "type": "number",
+          "description": "Duration of the attached voice clip in seconds (1-120)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "authorId",
+        "authorName",
+        "authorRole",
+        "type",
+        "reportKind",
+        "message",
+        "previousProgress",
+        "newProgress",
+        "createdAt"
+      ]
+    },
+    "ActivityFeed": {
+      "title": "ActivityFeed",
+      "description": "Executive feed entry summarizing progress logs and official admin reports across all projects.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "taskId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "taskTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "projectName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "authorRole": {
+          "type": "string",
+          "enum": ["super_admin", "admin", "employee"]
+        },
+        "type": {
+          "type": "string",
+          "enum": ["progress_log", "admin_report"]
+        },
+        "reportKind": {
+          "type": "string",
+          "enum": ["milestone", "final_completion", "none"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "previousProgress": {
+          "type": "number"
+        },
+        "newProgress": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "taskId",
+        "taskTitle",
+        "projectName",
+        "authorId",
+        "authorName",
+        "authorRole",
+        "type",
+        "reportKind",
+        "message",
+        "previousProgress",
+        "newProgress",
+        "createdAt"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Real-time in-app notification scoped to a single recipient.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "body": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 400
+        },
+        "taskId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["task_assigned", "progress_submitted", "team_message", "task_viewed"]
+        },
+        "actorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "isRead": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "recipientId",
+        "title",
+        "body",
+        "taskId",
+        "type",
+        "actorName",
+        "isRead",
+        "createdAt"
+      ]
+    },
+    "TaskView": {
+      "title": "TaskView",
+      "description": "Real-time task view receipt recording which team member opened a task and when.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "admin", "employee"]
+        },
+        "department": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "avatarColor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "source": {
+          "type": "string",
+          "enum": ["task_open", "notification"]
+        },
+        "viewCount": {
+          "type": "number"
+        },
+        "firstViewedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastViewedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "name",
+        "role",
+        "department",
+        "avatarColor",
+        "source",
+        "viewCount",
+        "firstViewedAt",
+        "lastViewedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/system/bootstrap": {
+      "schema": { "$ref": "#/entities/BootstrapStatus" },
+      "description": "Sentinel doc recording whether the initial Super Admin has been bootstrapped."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private staff profile documents containing email and RBAC role."
+    },
+    "/team_directory/{uid}": {
+      "schema": { "$ref": "#/entities/TeamDirectoryMember" },
+      "description": "PII-free staff directory for teammate names, departments, and avatars."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Company projects managed by Super Admin."
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Operational tasks with shared progress and assignee access."
+    },
+    "/tasks/{taskId}/updates/{updateId}": {
+      "schema": { "$ref": "#/entities/TaskUpdate" },
+      "description": "Subcollection of task progress logs, official admin reports, and discussions."
+    },
+    "/tasks/{taskId}/views/{viewerId}": {
+      "schema": { "$ref": "#/entities/TaskView" },
+      "description": "Subcollection tracking who viewed a task and when."
+    },
+    "/activity_feed/{feedId}": {
+      "schema": { "$ref": "#/entities/ActivityFeed" },
+      "description": "Executive progress feed across all projects for Super Admin."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "In-app notifications strictly readable and mutable by recipientId."
+    }
+  }
+}
